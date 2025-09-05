@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fake News Detector</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 400px;
+      text-align: center;
+    }
+    h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      resize: none;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .fake { color: red; }
+    .real { color: green; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📰 Fake News Detector</h2>
+    <textarea id="inputText" placeholder="Paste news text here..."></textarea>
+    <br>
+    <button onclick="checkNews()">Check</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    async function checkNews() {
+      const text = document.getElementById("inputText").value;
+      const resultEl = document.getElementById("result");
+
+      resultEl.innerText = "Checking...";
+      resultEl.className = "";
+
+      try {
+        const response = await fetch("http://127.0.0.1:5000/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+
+        const data = await response.json();
+
+        if (data.prediction === 1) {
+          resultEl.innerText = "✅ Real News";
+          resultEl.className = "real";
+        } else {
+          resultEl.innerText = "❌ Fake News";
+          resultEl.className = "fake";
+        }
+      } catch (err) {
+        resultEl.innerText = "⚠️ Error connecting to API";
+        resultEl.className = "fake";
+      }
+    }
+  </script>
+</body>
+</html>
